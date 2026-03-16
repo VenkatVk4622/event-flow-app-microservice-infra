@@ -10,7 +10,7 @@ pipeline {
         stage('Checkout Code') {
             steps {
                 git branch: 'main',
-                url: 'https://github.com/YOUR_GITHUB_USERNAME/event-flow-infra.git'
+                url: 'https://github.com/VenkatVk4622/event-flow-app-microservice-infra'
             }
         }
 
