@@ -9,15 +9,32 @@ pipeline {
 
         stage('Checkout Code') {
             steps {
-                git branch: 'main',
-                credentialsId: 'github-pat',
-                url: 'https://github.com/VenkatVk4622/event-flow-app-microservice-infra.git'
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: '*/main']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/VenkatVk4622/event-flow-app-microservice-infra.git',
+                        credentialsId: 'github-pat'
+                    ]]
+                ])
             }
         }
 
+        // 🔥 CRITICAL DEBUG (DO NOT SKIP)
+        stage('Verify Files') {
+            steps {
+                sh 'pwd'
+                sh 'ls -la'
+            }
+        }
+
+        // ✅ Ensure Terraform runs in correct directory
         stage('Terraform Init') {
             steps {
-                sh 'terraform init'
+                sh '''
+                terraform --version
+                terraform init
+                '''
             }
         }
 
@@ -32,6 +49,5 @@ pipeline {
                 sh 'terraform apply -auto-approve'
             }
         }
-
     }
 }
