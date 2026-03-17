@@ -9,44 +9,39 @@ pipeline {
 
         stage('Checkout Code') {
             steps {
-                checkout([
-                    $class: 'GitSCM',
-                    branches: [[name: '*/main']],
-                    userRemoteConfigs: [[
-                        url: 'https://github.com/VenkatVk4622/event-flow-app-microservice-infra.git',
-                        credentialsId: 'github-pat'
-                    ]]
-                ])
+                checkout scm
             }
         }
 
-        // 🔥 CRITICAL DEBUG (DO NOT SKIP)
         stage('Verify Files') {
             steps {
                 sh 'pwd'
                 sh 'ls -la'
+                sh 'ls -la event-flow-infra'
             }
         }
 
-        // ✅ Ensure Terraform runs in correct directory
         stage('Terraform Init') {
             steps {
-                sh '''
-                terraform --version
-                terraform init
-                '''
+                dir('event-flow-infra') {
+                    sh 'terraform init'
+                }
             }
         }
 
         stage('Terraform Plan') {
             steps {
-                sh 'terraform plan'
+                dir('event-flow-infra') {
+                    sh 'terraform plan'
+                }
             }
         }
 
         stage('Terraform Apply') {
             steps {
-                sh 'terraform apply -auto-approve'
+                dir('event-flow-infra') {
+                    sh 'terraform apply -auto-approve'
+                }
             }
         }
     }
